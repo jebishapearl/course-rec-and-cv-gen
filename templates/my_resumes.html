@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Resumes – CourseFind</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:wght@700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f0f2f8;
+            min-height: 100vh;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 36px;
+            background: white;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-logo {
+            font-family: 'Fraunces', serif;
+            font-size: 22px;
+            color: #3f51b5;
+            text-decoration: none;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #3f51b5;
+            background: #eef0fb;
+            padding: 8px 18px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .nav-link:hover { background: #dde0f7; }
+
+        .hero {
+            text-align: center;
+            padding: 48px 20px 32px;
+        }
+
+        .hero h1 {
+            font-family: 'Fraunces', serif;
+            font-size: 38px;
+            color: #1a1f4b;
+            margin-bottom: 8px;
+        }
+
+        .hero p { color: #777; font-size: 15px; }
+
+        /* ── GRID ── */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 24px;
+            padding: 10px 48px 60px;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* ── PLUS CARD ── */
+        .plus-card {
+            height: 220px;
+            border-radius: 16px;
+            border: 2.5px dashed #c5cae9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            background: white;
+            gap: 10px;
+            color: #7986cb;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .plus-card:hover {
+            border-color: #3f51b5;
+            background: #f5f6ff;
+            color: #3f51b5;
+        }
+
+        .plus-icon {
+            font-size: 40px;
+            line-height: 1;
+            font-weight: 300;
+        }
+
+        /* ── RESUME CARD ── */
+        .resume-card {
+            height: 220px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+            position: relative;
+            overflow: hidden;
+            gap: 12px;
+            padding: 20px;
+        }
+
+        .resume-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+        }
+
+        .resume-card-icon {
+            font-size: 42px;
+        }
+
+        .resume-card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            text-align: center;
+            word-break: break-word;
+            line-height: 1.4;
+        }
+
+        /* ── ACTION MENU ── */
+        .action-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            border-radius: 16px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px;
+        }
+
+        .resume-card.open .action-overlay { display: flex; }
+
+        .action-btn {
+            width: 100%;
+            padding: 9px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        .action-btn:hover { opacity: 0.88; }
+
+        .btn-edit     { background: white; color: #1a1f4b; }
+        .btn-pdf      { background: #ef5350; color: white; }
+        .btn-docx     { background: #42a5f5; color: white; }
+        .btn-delete   { background: transparent; color: #ffcdd2;
+                        border: 1.5px solid #ef9a9a; font-size: 12px; }
+
+        /* ── MODAL ── */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-backdrop.show { display: flex; }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            width: 420px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+
+        .modal h2 {
+            font-family: 'Fraunces', serif;
+            font-size: 22px;
+            color: #1a1f4b;
+            margin-bottom: 8px;
+        }
+
+        .modal p { font-size: 14px; color: #666; margin-bottom: 20px; }
+
+        .modal input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #d0d5ea;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            margin-bottom: 16px;
+            transition: border 0.2s;
+        }
+
+        .modal input:focus { border-color: #3f51b5; }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-cancel {
+            padding: 10px 20px;
+            border: 1.5px solid #d0d5ea;
+            border-radius: 8px;
+            background: white;
+            color: #666;
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+        }
+
+        .modal-confirm {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            background: #3f51b5;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+        }
+
+        .modal-confirm:hover { background: #303f9f; }
+
+        /* Duplicate warning */
+        .dup-warning {
+            display: none;
+            background: #fff3e0;
+            border: 1px solid #ffcc80;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 13px;
+            color: #e65100;
+            margin-bottom: 14px;
+        }
+
+        .dup-warning.show { display: block; }
+
+        /* delete confirm */
+        .modal-delete { background: #ef5350; }
+        .modal-delete:hover { background: #c62828; }
+
+        .loader {
+            text-align: center;
+            padding: 60px;
+            color: #aaa;
+            font-size: 15px;
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/" class="nav-logo">📚 CourseFind</a>
+    <a href="/" class="nav-link">← Back to Search</a>
+</nav>
+
+<div class="hero">
+    <h1>📄 My Resumes</h1>
+    <p>All your CVs in one place. Create, edit, and download anytime.</p>
+</div>
+
+<div class="grid" id="resume-grid">
+    <div class="loader">Loading your resumes…</div>
+</div>
+
+<!-- New Resume Modal -->
+<div class="modal-backdrop" id="new-modal">
+    <div class="modal">
+        <h2>New Resume</h2>
+        <p>Give your resume a unique title so you can find it later.</p>
+        <input type="text" id="new-title" placeholder="e.g. Software Engineer CV, Internship 2025…" maxlength="60">
+        <div class="dup-warning" id="dup-warning"></div>
+        <div class="modal-actions">
+            <button class="modal-cancel" onclick="closeNewModal()">Cancel</button>
+            <button class="modal-confirm" onclick="confirmNewResume()">Create →</button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-backdrop" id="delete-modal">
+    <div class="modal">
+        <h2>Delete Resume?</h2>
+        <p id="delete-msg">This action cannot be undone.</p>
+        <div class="modal-actions">
+            <button class="modal-cancel" onclick="closeDeleteModal()">Cancel</button>
+            <button class="modal-confirm modal-delete" onclick="confirmDelete()">Delete</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let resumes = [];
+    let deleteTargetId = null;
+    let pendingDupTitle = null;
+
+    window.addEventListener("DOMContentLoaded", loadResumes);
+
+    function loadResumes() {
+        fetch("/resumes")
+            .then(r => r.json())
+            .then(data => {
+                resumes = data;
+                renderGrid();
+            })
+            .catch(() => {
+                document.getElementById("resume-grid").innerHTML =
+                    `<div class="loader">Could not load resumes. Make sure the server is running.</div>`;
+            });
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById("resume-grid");
+        grid.innerHTML = "";
+
+        // Plus card always first
+        const plus = document.createElement("div");
+        plus.className = "plus-card";
+        plus.innerHTML = `<div class="plus-icon">+</div><span>New Resume</span>`;
+        plus.onclick = openNewModal;
+        grid.appendChild(plus);
+
+        resumes.forEach(r => {
+            const card = document.createElement("div");
+            card.className = "resume-card";
+            card.id = `rcard-${r.id}`;
+            card.style.background = r.color;
+            card.innerHTML = `
+                <div class="resume-card-icon">📄</div>
+                <div class="resume-card-title">${r.title}</div>
+                <div class="action-overlay">
+                    <button class="action-btn btn-edit" onclick="editResume(${r.id}, event)">✏️ Edit</button>
+                    <button class="action-btn btn-pdf"  onclick="downloadResume(${r.id}, 'pdf', event)">⬇ PDF</button>
+                    <button class="action-btn btn-docx" onclick="downloadResume(${r.id}, 'docx', event)">⬇ DOCX</button>
+                    <button class="action-btn btn-delete" onclick="openDeleteModal(${r.id}, event)">🗑 Delete</button>
+                </div>
+            `;
+            card.onclick = () => toggleCard(card);
+            grid.appendChild(card);
+        });
+    }
+
+    function toggleCard(card) {
+        // Close all others first
+        document.querySelectorAll(".resume-card.open").forEach(c => {
+            if (c !== card) c.classList.remove("open");
+        });
+        card.classList.toggle("open");
+    }
+
+    // ── NEW RESUME MODAL ──
+    function openNewModal() {
+        document.getElementById("new-title").value = "";
+        document.getElementById("dup-warning").classList.remove("show");
+        pendingDupTitle = null;
+        document.getElementById("new-modal").classList.add("show");
+        setTimeout(() => document.getElementById("new-title").focus(), 100);
+    }
+
+    function closeNewModal() {
+        document.getElementById("new-modal").classList.remove("show");
+    }
+
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape") { closeNewModal(); closeDeleteModal(); }
+    });
+
+    function confirmNewResume() {
+        const titleInput = document.getElementById("new-title");
+        let title = titleInput.value.trim();
+        if (!title) { titleInput.focus(); return; }
+
+        // If user approved auto-numbering
+        if (pendingDupTitle) title = pendingDupTitle;
+
+        fetch("/resumes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, content: {} })
+        })
+        .then(r => {
+            if (r.status === 409) {
+                return r.json().then(data => {
+                    // Find next available number
+                    const base = title.replace(/\s*\(\d+\)$/, "");
+                    const existing = data.existing_titles || [];
+                    let n = 2;
+                    while (existing.includes(`${base} (${n})`)) n++;
+                    const suggested = `${base} (${n})`;
+                    pendingDupTitle = suggested;
+
+                    const warn = document.getElementById("dup-warning");
+                    warn.textContent = `A resume called "${title}" already exists. Click Create to save it as "${suggested}" instead.`;
+                    warn.classList.add("show");
+                });
+            }
+            return r.json().then(data => {
+                closeNewModal();
+                // Navigate to builder with new resume id
+                window.location.href = `/resume-builder?id=${data.id}`;
+            });
+        })
+        .catch(() => alert("Failed to create resume."));
+    }
+
+    // ── DELETE MODAL ──
+    function openDeleteModal(id, e) {
+        e.stopPropagation();
+        deleteTargetId = id;
+        const resume = resumes.find(r => r.id === id);
+        document.getElementById("delete-msg").textContent =
+            `Are you sure you want to delete "${resume?.title}"? This cannot be undone.`;
+        document.getElementById("delete-modal").classList.add("show");
+    }
+
+    function closeDeleteModal() {
+        document.getElementById("delete-modal").classList.remove("show");
+        deleteTargetId = null;
+    }
+
+    function confirmDelete() {
+        if (!deleteTargetId) return;
+        fetch(`/resumes/${deleteTargetId}`, { method: "DELETE" })
+            .then(r => r.json())
+            .then(() => {
+                const card = document.getElementById(`rcard-${deleteTargetId}`);
+                if (card) {
+                    card.style.transition = "opacity 0.3s, transform 0.3s";
+                    card.style.opacity = "0";
+                    card.style.transform = "scale(0.9)";
+                    setTimeout(() => {
+                        resumes = resumes.filter(r => r.id !== deleteTargetId);
+                        renderGrid();
+                    }, 300);
+                }
+                closeDeleteModal();
+            })
+            .catch(() => alert("Failed to delete resume."));
+    }
+
+    // ── ACTIONS ──
+    function editResume(id, e) {
+        e.stopPropagation();
+        window.location.href = `/resume-builder?id=${id}`;
+    }
+
+    function downloadResume(id, format, e) {
+        e.stopPropagation();
+        window.open(`/resumes/${id}/download/${format}`, "_blank");
+    }
+</script>
+</body>
+</html>

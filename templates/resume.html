@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CV Builder – CourseFind</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:wght@700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f0f2f8;
+            min-height: 100vh;
+        }
+
+        /* ── NAV ── */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 28px;
+            background: white;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            gap: 16px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .nav-logo {
+            font-family: 'Fraunces', serif;
+            font-size: 20px;
+            color: #3f51b5;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .title-input {
+            padding: 9px 14px;
+            border: 1.5px solid #d0d5ea;
+            border-radius: 9px;
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            width: 260px;
+            transition: border 0.2s;
+        }
+
+        .title-input:focus { border-color: #3f51b5; }
+
+        .nav-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 9px 18px;
+            border: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .nav-btn:hover { opacity: 0.85; }
+
+        .btn-save  { background: #3f51b5; color: white; }
+        .btn-pdf   { background: #ef5350; color: white; }
+        .btn-docx  { background: #42a5f5; color: white; }
+        .btn-back  {
+            background: #eef0fb; color: #3f51b5;
+            text-decoration: none;
+            display: inline-flex; align-items: center;
+            padding: 9px 18px; border-radius: 9px;
+            font-size: 13px; font-weight: 600;
+        }
+
+        .save-status {
+            font-size: 12px;
+            color: #43a047;
+            white-space: nowrap;
+        }
+
+        /* ── LAYOUT ── */
+        .builder {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 28px;
+            padding: 28px 36px 48px;
+            max-width: 1400px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        /* ── LEFT PANELS ── */
+        .panels { display: flex; flex-direction: column; gap: 14px; }
+
+        .panel {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            cursor: pointer;
+            user-select: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        .panel-header.open { border-color: #eef0fb; }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1f4b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-icon { font-size: 16px; }
+        .panel-chevron { font-size: 12px; color: #aaa; transition: transform 0.2s; }
+        .panel-header.open .panel-chevron { transform: rotate(180deg); }
+
+        .panel-body {
+            display: none;
+            padding: 16px 20px;
+        }
+
+        .panel-body.open { display: block; }
+
+        /* ── PLACEHOLDER PANELS ── */
+        .placeholder-body {
+            text-align: center;
+            padding: 28px 20px;
+        }
+
+        .placeholder-body p {
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 14px;
+        }
+
+        .placeholder-btn {
+            padding: 10px 22px;
+            border: 1.5px dashed #c5cae9;
+            border-radius: 9px;
+            background: white;
+            color: #7986cb;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .coming-soon {
+            font-size: 11px;
+            color: #bbb;
+            margin-top: 8px;
+        }
+
+        /* ── COURSE LIST ── */
+        .course-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .course-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1.5px solid #eef0fb;
+            border-radius: 10px;
+            transition: border-color 0.2s, background 0.2s;
+            cursor: pointer;
+        }
+
+        .course-item:hover { border-color: #c5cae9; background: #fafbff; }
+        .course-item.checked { border-color: #3f51b5; background: #f5f6ff; }
+
+        .course-item input[type="checkbox"] {
+            margin-top: 2px;
+            accent-color: #3f51b5;
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        .course-info { flex: 1; }
+
+        .course-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1a1f4b;
+            line-height: 1.3;
+        }
+
+        .course-meta {
+            font-size: 11px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        /* ── SKILLS LIST ── */
+        .skills-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-chip {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1.5px solid #c5cae9;
+            background: #eef0fb;
+            color: #3f51b5;
+            user-select: none;
+        }
+
+        .skill-chip.unchecked {
+            background: #f5f5f5;
+            border-color: #e0e0e0;
+            color: #aaa;
+            text-decoration: line-through;
+        }
+
+        .skill-chip .chip-x {
+            font-size: 10px;
+            opacity: 0.6;
+        }
+
+        .empty-msg {
+            font-size: 13px;
+            color: #bbb;
+            font-style: italic;
+        }
+
+        /* ── A4 PREVIEW ── */
+        .preview-wrapper {
+            position: sticky;
+            top: 90px;
+        }
+
+        .preview-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #999;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .a4 {
+            background: white;
+            width: 100%;
+            max-width: 680px;
+            min-height: 960px;
+            border-radius: 4px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+            padding: 52px 56px;
+            font-family: 'Georgia', serif;
+        }
+
+        .cv-name {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1a1f4b;
+            margin-bottom: 6px;
+            line-height: 1.2;
+        }
+
+        .cv-name-placeholder {
+            color: #ccc;
+            font-style: italic;
+        }
+
+        .cv-divider {
+            height: 2px;
+            background: #3f51b5;
+            margin: 10px 0 20px;
+            border-radius: 2px;
+        }
+
+        .cv-section { margin-bottom: 22px; }
+
+        .cv-section-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #3f51b5;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .cv-section-divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin-bottom: 10px;
+        }
+
+        .cv-course-entry {
+            margin-bottom: 7px;
+        }
+
+        .cv-course-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #1a1f4b;
+        }
+
+        .cv-course-meta {
+            font-size: 11px;
+            color: #777;
+            margin-top: 1px;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .cv-skills-text {
+            font-size: 12px;
+            color: #444;
+            line-height: 1.8;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .cv-placeholder-section {
+            opacity: 0.3;
+        }
+
+        .cv-empty {
+            font-size: 12px;
+            color: #ccc;
+            font-style: italic;
+            font-family: 'DM Sans', sans-serif;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-left">
+        <a href="/my-resumes" class="btn-back nav-btn">← My Resumes</a>
+        <input type="text" class="title-input" id="resume-title" placeholder="Resume title (required)…" maxlength="60">
+        <span class="save-status" id="save-status"></span>
+    </div>
+    <div class="nav-actions">
+        <button class="nav-btn btn-save" onclick="saveResume()">💾 Save</button>
+        <button class="nav-btn btn-pdf"  onclick="downloadFormat('pdf')">⬇ PDF</button>
+        <button class="nav-btn btn-docx" onclick="downloadFormat('docx')">⬇ DOCX</button>
+    </div>
+</nav>
+
+<div class="builder">
+
+    <!-- LEFT: IMPORT PANELS -->
+    <div class="panels">
+
+        <!-- 1. Personal Details (placeholder) -->
+        <div class="panel" id="panel-personal">
+            <div class="panel-header" onclick="togglePanel('personal')">
+                <div class="panel-title">
+                    <span class="panel-icon">👤</span> Import Personal Details
+                </div>
+                <span class="panel-chevron">▼</span>
+            </div>
+            <div class="panel-body" id="body-personal">
+                <div class="placeholder-body">
+                    <p>Connect your profile to auto-fill your name, contact details, and more.</p>
+                    <button class="placeholder-btn" disabled>Import Personal Details</button>
+                    <div class="coming-soon">Coming soon — link your My Details page</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Courses Completed -->
+        <div class="panel" id="panel-courses">
+            <div class="panel-header" onclick="togglePanel('courses')">
+                <div class="panel-title">
+                    <span class="panel-icon">🎓</span> Import Courses Completed
+                </div>
+                <span class="panel-chevron">▼</span>
+            </div>
+            <div class="panel-body" id="body-courses">
+                <div class="course-list" id="course-list">
+                    <div class="empty-msg">Loading completed courses…</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Skills Obtained -->
+        <div class="panel" id="panel-skills">
+            <div class="panel-header" onclick="togglePanel('skills')">
+                <div class="panel-title">
+                    <span class="panel-icon">⚡</span> Import Skills Obtained
+                </div>
+                <span class="panel-chevron">▼</span>
+            </div>
+            <div class="panel-body" id="body-skills">
+                <div class="skills-grid" id="skills-grid">
+                    <div class="empty-msg">Select courses above to populate skills.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Programming Platforms (placeholder) -->
+        <div class="panel" id="panel-platforms">
+            <div class="panel-header" onclick="togglePanel('platforms')">
+                <div class="panel-title">
+                    <span class="panel-icon">💻</span> Import Programming Platforms
+                </div>
+                <span class="panel-chevron">▼</span>
+            </div>
+            <div class="panel-body" id="body-platforms">
+                <div class="placeholder-body">
+                    <p>Connect LeetCode, HackerRank, and more to showcase your coding activity.</p>
+                    <button class="placeholder-btn" disabled>Import Platform Stats</button>
+                    <div class="coming-soon">Coming soon — API integrations</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT: A4 PREVIEW -->
+    <div class="preview-wrapper">
+        <div class="preview-label">Live Preview</div>
+        <div class="a4" id="cv-preview">
+
+            <div class="cv-name" id="cv-name">
+                <span class="cv-name-placeholder">Your Name</span>
+            </div>
+            <div class="cv-divider"></div>
+
+            <!-- Courses section -->
+            <div class="cv-section" id="cv-courses-section">
+                <div class="cv-section-title">Courses Completed</div>
+                <div class="cv-section-divider"></div>
+                <div id="cv-courses-body">
+                    <div class="cv-empty">No courses selected yet.</div>
+                </div>
+            </div>
+
+            <!-- Skills section -->
+            <div class="cv-section" id="cv-skills-section">
+                <div class="cv-section-title">Skills Obtained</div>
+                <div class="cv-section-divider"></div>
+                <div id="cv-skills-body">
+                    <div class="cv-empty">No skills selected yet.</div>
+                </div>
+            </div>
+
+            <!-- Placeholder sections (greyed out) -->
+            <div class="cv-section cv-placeholder-section">
+                <div class="cv-section-title">Personal Details</div>
+                <div class="cv-section-divider"></div>
+                <div class="cv-empty">Import personal details to populate this section.</div>
+            </div>
+
+            <div class="cv-section cv-placeholder-section">
+                <div class="cv-section-title">Programming Platforms</div>
+                <div class="cv-section-divider"></div>
+                <div class="cv-empty">Import platform stats to populate this section.</div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ── STATE ──
+    let resumeId = null;
+    let completedCourses = [];       // all courses from DB
+    let checkedCourseIds = new Set();// which courses are ticked
+    let allSkills = {};              // skill -> checked (true/false)
+
+    // ── INIT ──
+    window.addEventListener("DOMContentLoaded", () => {
+        const params = new URLSearchParams(window.location.search);
+        resumeId = params.get("id") ? parseInt(params.get("id")) : null;
+
+        loadCourses();
+
+        if (resumeId) {
+            loadExistingResume();
+        }
+
+        // Open courses panel by default
+        togglePanel("courses");
+    });
+
+    function loadExistingResume() {
+        fetch("/resumes")
+            .then(r => r.json())
+            .then(data => {
+                const resume = data.find(r => r.id === resumeId);
+                if (!resume) return;
+
+                document.getElementById("resume-title").value = resume.title;
+
+                const content = resume.content || {};
+
+                // Restore checked courses
+                if (content.courses) {
+                    content.courses.forEach(c => {
+                        checkedCourseIds.add(c.title.toLowerCase());
+                    });
+                }
+
+                // Restore skills
+                if (content.skills) {
+                    content.skills.forEach(s => {
+                        allSkills[s] = true;
+                    });
+                }
+
+                updatePreview();
+            });
+    }
+
+    function loadCourses() {
+        fetch("/wishlist/completed")
+            .then(r => r.json())
+            .then(data => {
+                completedCourses = data;
+                renderCourseList();
+                rebuildSkills();
+                updatePreview();
+            })
+            .catch(() => {
+                document.getElementById("course-list").innerHTML =
+                    `<div class="empty-msg">Could not load courses.</div>`;
+            });
+    }
+
+    // ── PANELS ──
+    function togglePanel(name) {
+        const header = document.querySelector(`#panel-${name} .panel-header`);
+        const body = document.getElementById(`body-${name}`);
+        header.classList.toggle("open");
+        body.classList.toggle("open");
+    }
+
+    // ── COURSE LIST ──
+    function renderCourseList() {
+        const list = document.getElementById("course-list");
+
+        if (!completedCourses.length) {
+            list.innerHTML = `<div class="empty-msg">No completed courses found. Mark courses as "Completed" in your Wishlist.</div>`;
+            return;
+        }
+
+        list.innerHTML = "";
+        completedCourses.forEach((course, i) => {
+            const key = course.title.toLowerCase();
+            const checked = checkedCourseIds.has(key);
+
+            const item = document.createElement("div");
+            item.className = `course-item ${checked ? "checked" : ""}`;
+            item.id = `ci-${i}`;
+            item.innerHTML = `
+                <input type="checkbox" id="chk-${i}" ${checked ? "checked" : ""}
+                    onchange="toggleCourse(${i}, this.checked)">
+                <div class="course-info">
+                    <div class="course-name">${capitalizeTitle(course.title)}</div>
+                    <div class="course-meta">${course.platform} · ${course.level || "Not specified"} · ${course.duration || "Not specified"}</div>
+                </div>
+            `;
+            item.onclick = (e) => {
+                if (e.target.tagName === "INPUT") return;
+                const chk = document.getElementById(`chk-${i}`);
+                chk.checked = !chk.checked;
+                toggleCourse(i, chk.checked);
+            };
+            list.appendChild(item);
+        });
+    }
+
+    function toggleCourse(index, checked) {
+        const course = completedCourses[index];
+        const key = course.title.toLowerCase();
+        const item = document.getElementById(`ci-${index}`);
+
+        if (checked) {
+            checkedCourseIds.add(key);
+            item.classList.add("checked");
+            // Add this course's skills
+            (course.skills || []).forEach(s => {
+                if (!(s in allSkills)) allSkills[s] = true;
+            });
+        } else {
+            checkedCourseIds.delete(key);
+            item.classList.remove("checked");
+            // Remove skills that no longer belong to any checked course
+            rebuildSkills();
+        }
+
+        renderSkillChips();
+        updatePreview();
+    }
+
+    // ── SKILLS ──
+    function rebuildSkills() {
+        const newSkills = {};
+        completedCourses.forEach(course => {
+            const key = course.title.toLowerCase();
+            if (checkedCourseIds.has(key)) {
+                (course.skills || []).forEach(s => {
+                    newSkills[s] = s in allSkills ? allSkills[s] : true;
+                });
+            }
+        });
+        allSkills = newSkills;
+    }
+
+    function renderSkillChips() {
+        const grid = document.getElementById("skills-grid");
+
+        if (!Object.keys(allSkills).length) {
+            grid.innerHTML = `<div class="empty-msg">Select courses above to populate skills.</div>`;
+            return;
+        }
+
+        // Open skills panel automatically
+        const body = document.getElementById("body-skills");
+        const header = document.querySelector("#panel-skills .panel-header");
+        if (!body.classList.contains("open")) {
+            body.classList.add("open");
+            header.classList.add("open");
+        }
+
+        grid.innerHTML = "";
+        Object.entries(allSkills).forEach(([skill, checked]) => {
+            const chip = document.createElement("div");
+            chip.className = `skill-chip ${checked ? "" : "unchecked"}`;
+            chip.innerHTML = `${capitalizeTitle(skill)} <span class="chip-x">${checked ? "✕" : "+"}</span>`;
+            chip.onclick = () => {
+                allSkills[skill] = !allSkills[skill];
+                renderSkillChips();
+                updatePreview();
+            };
+            grid.appendChild(chip);
+        });
+    }
+
+    // ── PREVIEW ──
+    function updatePreview() {
+        // Name
+        const titleVal = document.getElementById("resume-title").value.trim();
+        const nameEl = document.getElementById("cv-name");
+        nameEl.innerHTML = titleVal
+            ? `<span>${titleVal}</span>`
+            : `<span class="cv-name-placeholder">Your Name</span>`;
+
+        // Courses
+        const coursesBody = document.getElementById("cv-courses-body");
+        const selectedCourses = completedCourses.filter(c => checkedCourseIds.has(c.title.toLowerCase()));
+
+        if (selectedCourses.length) {
+            coursesBody.innerHTML = selectedCourses.map(c => `
+                <div class="cv-course-entry">
+                    <div class="cv-course-title">${capitalizeTitle(c.title)}</div>
+                    <div class="cv-course-meta">${c.platform} · ${c.level || "Not specified"} · ${c.duration || "Not specified"}</div>
+                </div>
+            `).join("");
+        } else {
+            coursesBody.innerHTML = `<div class="cv-empty">No courses selected yet.</div>`;
+        }
+
+        // Skills
+        const skillsBody = document.getElementById("cv-skills-body");
+        const activeSkills = Object.entries(allSkills).filter(([,v]) => v).map(([k]) => k);
+
+        if (activeSkills.length) {
+            skillsBody.innerHTML = `<div class="cv-skills-text">${activeSkills.map(s => capitalizeTitle(s)).join(" • ")}</div>`;
+        } else {
+            skillsBody.innerHTML = `<div class="cv-empty">No skills selected yet.</div>`;
+        }
+    }
+
+    // Live preview on title change
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("resume-title").addEventListener("input", updatePreview);
+    });
+
+    // ── SAVE ──
+    function buildContent() {
+        const selectedCourses = completedCourses
+            .filter(c => checkedCourseIds.has(c.title.toLowerCase()))
+            .map(c => ({
+                title: c.title,
+                platform: c.platform,
+                level: c.level,
+                duration: c.duration
+            }));
+
+        const activeSkills = Object.entries(allSkills)
+            .filter(([,v]) => v)
+            .map(([k]) => k);
+
+        return { courses: selectedCourses, skills: activeSkills };
+    }
+
+    function saveResume() {
+        const title = document.getElementById("resume-title").value.trim();
+        if (!title) {
+            document.getElementById("resume-title").focus();
+            document.getElementById("resume-title").style.borderColor = "#ef5350";
+            setTimeout(() => document.getElementById("resume-title").style.borderColor = "", 2000);
+            return;
+        }
+
+        const content = buildContent();
+        const status = document.getElementById("save-status");
+
+        if (resumeId) {
+            // Update existing
+            fetch(`/resumes/${resumeId}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ title, content })
+            })
+            .then(r => r.json())
+            .then(() => {
+                status.textContent = "✓ Saved";
+                setTimeout(() => status.textContent = "", 3000);
+            })
+            .catch(() => alert("Failed to save."));
+        } else {
+            // Create new
+            fetch("/resumes", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ title, content })
+            })
+            .then(r => r.json())
+            .then(data => {
+                resumeId = data.id;
+                history.replaceState(null, "", `/resume-builder?id=${resumeId}`);
+                status.textContent = "✓ Saved";
+                setTimeout(() => status.textContent = "", 3000);
+            })
+            .catch(() => alert("Failed to save."));
+        }
+    }
+
+    // ── DOWNLOAD ──
+    function downloadFormat(format) {
+        if (!resumeId) {
+            alert("Please save your resume first.");
+            return;
+        }
+        window.open(`/resumes/${resumeId}/download/${format}`, "_blank");
+    }
+
+    function capitalizeTitle(str) {
+        return str.replace(/\b\w/g, c => c.toUpperCase());
+    }
+</script>
+</body>
+</html>
