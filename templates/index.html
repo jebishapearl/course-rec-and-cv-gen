@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Course Recommender</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f7fb;
+            margin: 0;
+        }
+
+        h1 {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .search-box {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 12px;
+            width: 350px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #3f51b5;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #303f9f;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            padding: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 6px;
+            color: white;
+            font-size: 12px;
+        }
+
+        .coursera { background: teal; }
+        .udemy { background: purple; }
+
+        .title {
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .meta {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .desc {
+            font-size: 13px;
+            color: #444;
+            display: none;
+            margin-top: 10px;
+        }
+
+        .show {
+    display: block;
+}
+
+        .actions {
+            margin-top: 10px;
+        }
+
+        .link-btn {
+            font-size: 12px;
+            color: #3f51b5;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .save-btn {
+            background: #ff9800;
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<h1>Course Recommendation System</h1>
+
+<div class="search-box">
+    <input type="text" id="query" placeholder="Search courses...">
+    <button onclick="searchCourses()">Search</button>
+</div>
+
+<div class="container" id="results"></div>
+
+<script>
+function searchCourses() {
+    let query = document.getElementById("query").value;
+
+    fetch(`http://127.0.0.1:5000/search?query=${query}`)
+        .then(res => res.json())
+        .then(data => {
+            let container = document.getElementById("results");
+            container.innerHTML = "";
+
+            data.forEach((course, index) => {
+                let card = document.createElement("div");
+                card.className = "card";
+
+                let badgeClass = course.platform === "Coursera" ? "coursera" : "udemy";
+
+                card.innerHTML = `
+                    <span class="badge ${badgeClass}">${course.platform}</span>
+
+                    <div class="title">${course.title}</div>
+
+                    <div class="meta">Level: ${course.level}</div>
+                    <div class="meta">Duration: ${course.duration}</div>
+
+                    <div class="desc" id="desc-${index}">
+                        ${course.description}
+                    </div>
+
+                    <div class="actions">
+    ${course.description ? `<span class="link-btn" onclick="toggleDesc(${index})">View Details</span>` : ""}
+
+    ${course.url ? `<a href="${course.url}" target="_blank" class="link-btn">Go to Course</a>` : ""}
+
+    <button class="save-btn">Save</button>
+</div>
+                `;
+
+                container.appendChild(card);
+            });
+        });
+}
+
+function toggleDesc(index) {
+    let desc = document.getElementById(`desc-${index}`);
+    desc.classList.toggle("show");
+}
+
+</script>
+
+</body>
+</html>
