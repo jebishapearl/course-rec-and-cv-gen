@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Wishlist – CourseFind</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:wght@700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f0f2f8;
+            min-height: 100vh;
+        }
+
+        /* ── NAV ── */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 36px;
+            background: white;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-logo {
+            font-family: 'Fraunces', serif;
+            font-size: 22px;
+            color: #3f51b5;
+            text-decoration: none;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #3f51b5;
+            background: #eef0fb;
+            padding: 8px 18px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .nav-link:hover { background: #dde0f7; }
+
+        /* ── HERO ── */
+        .hero {
+            text-align: center;
+            padding: 48px 20px 32px;
+        }
+
+        .hero h1 {
+            font-family: 'Fraunces', serif;
+            font-size: 38px;
+            color: #1a1f4b;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            color: #777;
+            font-size: 15px;
+        }
+
+        /* ── GRID ── */
+        .container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            padding: 10px 36px 48px;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* ── CARD ── */
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.22s, box-shadow 0.22s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 24px rgba(63,81,181,0.12);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .coursera { background: #008080; }
+        .udemy    { background: #7b2d8b; }
+
+        .title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a1f4b;
+            line-height: 1.4;
+        }
+
+        .meta {
+            font-size: 12.5px;
+            color: #777;
+        }
+
+        .meta span { font-weight: 500; color: #444; }
+
+        /* ── SKILLS ── */
+        .skills-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .skill-tag {
+            background: #eef0fb;
+            color: #3f51b5;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        .desc {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+            display: none;
+            margin-top: 4px;
+            border-top: 1px solid #f0f0f0;
+            padding-top: 10px;
+        }
+
+        .desc.show { display: block; }
+
+        /* ── ACTIONS ── */
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px solid #f4f4f4;
+            flex-wrap: wrap;
+        }
+
+        .link-btn {
+            font-size: 12px;
+            color: #3f51b5;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 6px;
+            background: #eef0fb;
+            transition: background 0.2s;
+            border: none;
+        }
+
+        .link-btn:hover { background: #dde0f7; }
+
+        /* Unsave button */
+        .unsave-btn {
+            margin-left: auto;
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #43a047;
+            color: white;
+            transition: background 0.2s;
+        }
+
+        .unsave-btn:hover { background: #c62828; }
+
+        /* Placeholder for future extra button */
+        .extra-btn {
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            border: 1.5px solid #3f51b5;
+            border-radius: 8px;
+            cursor: pointer;
+            background: white;
+            color: #3f51b5;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .extra-btn:hover { background: #3f51b5; color: white; }
+
+        /* ── EMPTY / LOADER ── */
+        .empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+            color: #aaa;
+        }
+
+        .empty-icon { font-size: 48px; margin-bottom: 16px; }
+
+        .empty p { font-size: 15px; }
+
+        .empty a {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 10px 24px;
+            background: #3f51b5;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .loader {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px;
+            color: #aaa;
+            font-size: 15px;
+        }
+
+        /* ── SUMMARY BAR ── */
+        .summary-bar {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 36px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: #777;
+        }
+
+        .summary-bar strong { color: #1a1f4b; }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <a href="/" class="nav-logo">📚 CourseFind</a>
+    <a href="/" class="nav-link">← Back to Search</a>
+</nav>
+
+<div class="hero">
+    <h1>⭐ My Wishlist</h1>
+    <p>All your saved courses in one place — ready to pick up and learn.</p>
+</div>
+
+<div class="summary-bar">
+    <span id="summary-text">Loading saved courses…</span>
+</div>
+
+<div class="container" id="wishlist-container">
+    <div class="loader">Loading your wishlist…</div>
+</div>
+
+<script>
+    let wishlistCourses = [];
+
+    window.addEventListener("DOMContentLoaded", loadWishlist);
+
+    function loadWishlist() {
+        fetch("/wishlist")
+            .then(r => r.json())
+            .then(data => {
+                wishlistCourses = data;
+                renderWishlist();
+            })
+            .catch(() => {
+                document.getElementById("wishlist-container").innerHTML =
+                    `<div class="empty"><div class="empty-icon">⚠️</div><p>Could not load wishlist. Make sure the server is running.</p></div>`;
+            });
+    }
+
+    function renderWishlist() {
+        const container = document.getElementById("wishlist-container");
+        const summary = document.getElementById("summary-text");
+        container.innerHTML = "";
+
+        if (!wishlistCourses.length) {
+            summary.textContent = "No saved courses yet.";
+            container.innerHTML = `
+                <div class="empty">
+                    <div class="empty-icon">📭</div>
+                    <p>Your wishlist is empty. Go find some great courses!</p>
+                    <a href="/">Browse Courses</a>
+                </div>`;
+            return;
+        }
+
+        const courseraCount = wishlistCourses.filter(c => c.platform === "Coursera").length;
+        const udemyCount = wishlistCourses.filter(c => c.platform === "Udemy").length;
+        summary.innerHTML = `<strong>${wishlistCourses.length}</strong> saved course${wishlistCourses.length !== 1 ? "s" : ""} — ${courseraCount} Coursera, ${udemyCount} Udemy`;
+
+        wishlistCourses.forEach((course, index) => renderCard(course, index, container));
+    }
+
+    function renderCard(course, index, container) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.id = `wcard-${index}`;
+
+        const badgeClass = course.platform === "Coursera" ? "coursera" : "udemy";
+
+        const skillsHTML = (course.skills && course.skills.length)
+            ? `<div class="skills-section">
+                ${course.skills.slice(0, 6).map(s =>
+                    `<span class="skill-tag">${s}</span>`
+                ).join("")}
+               </div>`
+            : "";
+
+        card.innerHTML = `
+            <div class="card-top">
+                <span class="badge ${badgeClass}">${course.platform}</span>
+            </div>
+            <div class="title">${capitalizeTitle(course.title)}</div>
+            <div class="meta">Level: <span>${course.level || "Not specified"}</span></div>
+            <div class="meta">Duration: <span>${course.duration || "Not specified"}</span></div>
+            ${course.instructor ? `<div class="meta">Instructor: <span>${course.instructor}</span></div>` : ""}
+            ${skillsHTML}
+            <div class="desc" id="wdesc-${index}">${course.description || "No description available."}</div>
+            <div class="actions">
+                ${course.description ? `<button class="link-btn" onclick="toggleDesc(${index})">View Details</button>` : ""}
+                ${course.url ? `<a href="${course.url}" target="_blank" class="link-btn">Go to Course ↗</a>` : ""}
+                <button class="extra-btn" id="extra-btn-${index}" onclick="onExtraBtn(${index})">
+                    + Add to CV
+                </button>
+                <button class="unsave-btn" onclick="unsaveCourse(${index})">✓ Unsave</button>
+            </div>
+        `;
+
+        container.appendChild(card);
+    }
+
+    function toggleDesc(index) {
+        document.getElementById(`wdesc-${index}`).classList.toggle("show");
+    }
+
+    function unsaveCourse(index) {
+        const course = wishlistCourses[index];
+
+        fetch("/unsave", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: course.title, platform: course.platform })
+        })
+        .then(r => r.json())
+        .then(() => {
+            // Animate card out then remove
+            const card = document.getElementById(`wcard-${index}`);
+            card.style.transition = "opacity 0.3s, transform 0.3s";
+            card.style.opacity = "0";
+            card.style.transform = "scale(0.95)";
+            setTimeout(() => {
+                wishlistCourses.splice(index, 1);
+                renderWishlist();
+            }, 300);
+        })
+        .catch(() => alert("Failed to remove course."));
+    }
+
+    // Placeholder — to be defined later
+    function onExtraBtn(index) {
+        const course = wishlistCourses[index];
+        console.log("Extra button clicked for:", course.title);
+        // Future: CV generator integration
+    }
+
+    function capitalizeTitle(str) {
+        return str.replace(/\b\w/g, c => c.toUpperCase());
+    }
+</script>
+
+</body>
+</html>

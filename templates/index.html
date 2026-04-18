@@ -2,171 +2,449 @@
 <html>
 <head>
     <title>Course Recommender</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:wght@700&display=swap" rel="stylesheet">
     <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
-            font-family: Arial;
-            background: #f5f7fb;
-            margin: 0;
+            font-family: 'DM Sans', sans-serif;
+            background: #f0f2f8;
+            min-height: 100vh;
         }
 
-        h1 {
+        /* ── NAV ── */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 36px;
+            background: white;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-logo {
+            font-family: 'Fraunces', serif;
+            font-size: 22px;
+            color: #3f51b5;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #3f51b5;
+            background: #eef0fb;
+            padding: 8px 18px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .nav-link:hover { background: #dde0f7; }
+
+        .wishlist-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #3f51b5;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 6px;
+        }
+
+        /* ── HERO ── */
+        .hero {
             text-align: center;
-            padding: 20px;
+            padding: 52px 20px 36px;
+        }
+
+        .hero h1 {
+            font-family: 'Fraunces', serif;
+            font-size: 40px;
+            color: #1a1f4b;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: #666;
+            font-size: 15px;
+            margin-bottom: 28px;
         }
 
         .search-box {
-            text-align: center;
-            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
         }
 
-        input {
-            padding: 12px;
-            width: 350px;
-            border-radius: 8px;
-            border: 1px solid #ccc;
+        .search-box input {
+            padding: 13px 18px;
+            width: 380px;
+            border-radius: 10px;
+            border: 1.5px solid #d0d5ea;
+            font-size: 15px;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            transition: border 0.2s;
         }
 
-        button {
-            padding: 12px 18px;
+        .search-box input:focus { border-color: #3f51b5; }
+
+        .search-box button {
+            padding: 13px 24px;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             background: #3f51b5;
             color: white;
+            font-size: 15px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
             cursor: pointer;
+            transition: background 0.2s;
         }
 
-        button:hover {
-            background: #303f9f;
-        }
+        .search-box button:hover { background: #303f9f; }
 
+        /* ── GRID ── */
         .container {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 25px;
-            padding: 30px;
+            gap: 24px;
+            padding: 10px 36px 48px;
+            max-width: 1280px;
+            margin: 0 auto;
         }
 
+        /* ── CARD ── */
         .card {
             background: white;
-            padding: 18px;
-            border-radius: 12px;
-            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
-            transition: 0.3s;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.22s, box-shadow 0.22s;
         }
 
         .card:hover {
             transform: translateY(-5px);
+            box-shadow: 0 10px 24px rgba(63,81,181,0.12);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .badge {
-            padding: 5px 10px;
-            border-radius: 6px;
+            padding: 4px 12px;
+            border-radius: 20px;
             color: white;
-            font-size: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
         }
 
-        .coursera { background: teal; }
-        .udemy { background: purple; }
+        .coursera { background: #008080; }
+        .udemy    { background: #7b2d8b; }
 
         .title {
-            font-weight: bold;
-            margin: 10px 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a1f4b;
+            line-height: 1.4;
         }
 
         .meta {
-            font-size: 13px;
-            color: #666;
+            font-size: 12.5px;
+            color: #777;
         }
+
+        .meta span { font-weight: 500; color: #444; }
 
         .desc {
             font-size: 13px;
-            color: #444;
+            color: #555;
+            line-height: 1.6;
             display: none;
-            margin-top: 10px;
+            margin-top: 4px;
+            border-top: 1px solid #f0f0f0;
+            padding-top: 10px;
         }
 
-        .show {
-    display: block;
-}
+        .desc.show { display: block; }
 
+        /* ── ACTIONS ── */
         .actions {
-            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px solid #f4f4f4;
+            flex-wrap: wrap;
         }
 
         .link-btn {
             font-size: 12px;
             color: #3f51b5;
             cursor: pointer;
-            margin-right: 10px;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 6px;
+            background: #eef0fb;
+            transition: background 0.2s;
+            border: none;
         }
+
+        .link-btn:hover { background: #dde0f7; }
 
         .save-btn {
-            background: #ff9800;
-            padding: 6px 10px;
+            margin-left: auto;
+            padding: 6px 16px;
             font-size: 12px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #ff9800;
+            color: white;
+            transition: background 0.2s, transform 0.1s;
         }
 
+        .save-btn:hover { background: #e68900; }
+
+        .save-btn.saved {
+            background: #43a047;
+        }
+
+        .save-btn.saved:hover { background: #2e7d32; }
+
+        /* ── EMPTY STATE ── */
+        .empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+            font-size: 15px;
+        }
+
+        /* ── LOADER ── */
+        .loader {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px;
+            color: #aaa;
+            font-size: 15px;
+        }
     </style>
 </head>
 
 <body>
 
-<h1>Course Recommendation System</h1>
+<nav>
+    <div class="nav-logo">📚 CourseFind</div>
+    <a href="/wishlist-page" class="nav-link">
+        ⭐ My Wishlist <span class="wishlist-count" id="wishlist-count">0</span>
+    </a>
+</nav>
 
-<div class="search-box">
-    <input type="text" id="query" placeholder="Search courses...">
-    <button onclick="searchCourses()">Search</button>
+<div class="hero">
+    <h1>Find Your Next Course</h1>
+    <p>Search across Coursera &amp; Udemy to discover the best courses for your goals.</p>
+    <div class="search-box">
+        <input type="text" id="query" placeholder="e.g. machine learning, python, web dev..." onkeydown="if(event.key==='Enter') searchCourses()">
+        <button onclick="searchCourses()">Search</button>
+    </div>
 </div>
 
-<div class="container" id="results"></div>
+<div class="container" id="results">
+    <div class="empty">Search for a topic above to get course recommendations.</div>
+</div>
 
 <script>
-function searchCourses() {
-    let query = document.getElementById("query").value;
+    // Track saved courses in memory for this session
+    let savedCourses = {};
 
-    fetch(`http://127.0.0.1:5000/search?query=${query}`)
-        .then(res => res.json())
+    // Load wishlist count on page load
+    function syncSavedState() {
+    fetch("/wishlist")
+        .then(r => r.json())
         .then(data => {
-            let container = document.getElementById("results");
-            container.innerHTML = "";
-
-            data.forEach((course, index) => {
-                let card = document.createElement("div");
-                card.className = "card";
-
-                let badgeClass = course.platform === "Coursera" ? "coursera" : "udemy";
-
-                card.innerHTML = `
-                    <span class="badge ${badgeClass}">${course.platform}</span>
-
-                    <div class="title">${course.title}</div>
-
-                    <div class="meta">Level: ${course.level}</div>
-                    <div class="meta">Duration: ${course.duration}</div>
-
-                    <div class="desc" id="desc-${index}">
-                        ${course.description}
-                    </div>
-
-                    <div class="actions">
-    ${course.description ? `<span class="link-btn" onclick="toggleDesc(${index})">View Details</span>` : ""}
-
-    ${course.url ? `<a href="${course.url}" target="_blank" class="link-btn">Go to Course</a>` : ""}
-
-    <button class="save-btn">Save</button>
-</div>
-                `;
-
-                container.appendChild(card);
+            // Reset saved state from DB
+            savedCourses = {};
+            data.forEach(c => {
+                savedCourses[courseKey(c)] = true;
             });
-        });
+            updateWishlistCount();
+
+            // Re-sync any visible save buttons on the page
+            document.querySelectorAll(".save-btn").forEach(btn => {
+                let course;
+                try {
+                    course = JSON.parse(btn.getAttribute("data-course").replace(/&#39;/g, "'"));
+                } catch(e) { return; }
+
+                const key = courseKey(course);
+                if (savedCourses[key]) {
+                    btn.textContent = "✓ Unsave";
+                    btn.classList.add("saved");
+                } else {
+                    btn.textContent = "Save";
+                    btn.classList.remove("saved");
+                }
+            });
+        })
+        .catch(() => {});
 }
 
-function toggleDesc(index) {
-    let desc = document.getElementById(`desc-${index}`);
-    desc.classList.toggle("show");
-}
+window.addEventListener("DOMContentLoaded", syncSavedState);
+window.addEventListener("pageshow", syncSavedState);
 
+    function courseKey(course) {
+        return `${course.title.trim().toLowerCase()}|||${course.platform}`;
+    }
+
+    function updateWishlistCount() {
+        const count = Object.values(savedCourses).filter(Boolean).length;
+        document.getElementById("wishlist-count").textContent = count;
+    }
+
+    function searchCourses() {
+        const query = document.getElementById("query").value.trim();
+        if (!query) return;
+
+        // Push search term to URL so it survives navigation
+        history.pushState(null, "", `?q=${encodeURIComponent(query)}`);
+
+        const container = document.getElementById("results");
+        container.innerHTML = `<div class="loader">Finding the best courses for "<strong>${query}</strong>"…</div>`;
+
+        fetch(`/search?query=${encodeURIComponent(query)}`)
+            .then(res => res.json())
+            .then(data => {
+                container.innerHTML = "";
+
+                if (!data.length) {
+                    container.innerHTML = `<div class="empty">No courses found for "<strong>${query}</strong>". Try a different keyword.</div>`;
+                    return;
+                }
+
+                data.forEach((course, index) => renderCard(course, index, container));
+                updateWishlistCount();
+            })
+            .catch(() => {
+                container.innerHTML = `<div class="empty">Something went wrong. Make sure the server is running.</div>`;
+            });
+    }
+
+    function renderCard(course, index, container) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.id = `card-${index}`;
+
+        const badgeClass = course.platform === "Coursera" ? "coursera" : "udemy";
+        const key = courseKey(course);
+        const isSaved = savedCourses[key] || course.saved || false;
+
+        card.innerHTML = `
+            <div class="card-top">
+                <span class="badge ${badgeClass}">${course.platform}</span>
+            </div>
+            <div class="title">${capitalizeTitle(course.title)}</div>
+            <div class="meta">Level: <span>${course.level}</span></div>
+            <div class="meta">Duration: <span>${course.duration}</span></div>
+            ${course.instructor ? `<div class="meta">Instructor: <span>${course.instructor}</span></div>` : ""}
+            <div class="desc" id="desc-${index}">${course.description || "No description available."}</div>
+            <div class="actions">
+                ${course.description ? `<button class="link-btn" onclick="toggleDesc(${index})">View Details</button>` : ""}
+                ${course.url ? `<a href="${course.url}" target="_blank" class="link-btn">Go to Course ↗</a>` : ""}
+                <button
+                    class="save-btn ${isSaved ? 'saved' : ''}"
+                    id="save-btn-${index}"
+                    onclick="toggleSave(${index}, this)"
+                    data-course='${JSON.stringify(course).replace(/'/g, "&#39;")}'>
+                    ${isSaved ? '✓ Unsave' : 'Save'}
+                </button>
+            </div>
+        `;
+
+        if (isSaved) savedCourses[key] = true;
+        container.appendChild(card);
+    }
+
+    function toggleDesc(index) {
+        const desc = document.getElementById(`desc-${index}`);
+        desc.classList.toggle("show");
+    }
+
+    function toggleSave(index, btn) {
+        let course;
+        try {
+            course = JSON.parse(btn.getAttribute("data-course").replace(/&#39;/g, "'"));
+        } catch(e) { return; }
+
+        const key = courseKey(course);
+        const isSaved = savedCourses[key];
+
+        if (isSaved) {
+            // Unsave
+            fetch("/unsave", {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ title: course.title, platform: course.platform })
+            })
+            .then(r => r.json())
+            .then(() => {
+                savedCourses[key] = false;
+                btn.textContent = "Save";
+                btn.classList.remove("saved");
+                updateWishlistCount();
+            })
+            .catch(() => alert("Failed to unsave course."));
+        } else {
+            // Save
+            fetch("/save", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(course)
+            })
+            .then(r => r.json())
+            .then(() => {
+                savedCourses[key] = true;
+                btn.textContent = "✓ Unsave";
+                btn.classList.add("saved");
+                updateWishlistCount();
+            })
+            .catch(() => alert("Failed to save course."));
+        }
+    }
+
+
+    // Read ?q= from URL and auto-fire search on page load
+window.addEventListener("DOMContentLoaded", () => {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q");
+    if (q) {
+        document.getElementById("query").value = q;
+        searchCourses();
+    }
+});
+
+    function capitalizeTitle(str) {
+        return str.replace(/\b\w/g, c => c.toUpperCase());
+    }
 </script>
 
 </body>
