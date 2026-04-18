@@ -35,10 +35,16 @@ def init_db():
             description TEXT,
             url TEXT,
             skills TEXT,
+            progress TEXT DEFAULT 'not_started',
             saved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             UNIQUE(title, platform)
         )
     """)
+    # Migration: add progress column if it doesn't exist (for existing DBs)
+    try:
+        conn.execute("ALTER TABLE wishlist ADD COLUMN progress TEXT DEFAULT 'not_started'")
+    except:
+        pass
     conn.commit()
     conn.close()
 
@@ -101,10 +107,15 @@ def search():
         if not course["level"]:
             course["level"] = "Not specified"
 
-        # Skills: convert list to JSON string for transport
         skills = course.get("skills", [])
         if isinstance(skills, list):
             course["skills"] = skills
+        elif isinstance(skills, str) and skills.strip():
+            try:
+                parsed = ast.literal_eval(skills)
+                course["skills"] = parsed if isinstance(parsed, list) else []
+            except:
+                course["skills"] = [s.strip() for s in skills.split(",") if s.strip()]
         else:
             course["skills"] = []
 
@@ -113,7 +124,6 @@ def search():
         course["saved"] = key in saved_set
 
     return jsonify(results_json)
-
 
 @app.route("/save", methods=["POST"])
 def save_course():
@@ -180,6 +190,47 @@ def get_wishlist():
         except:
             r["skills"] = []
         r["saved"] = True
+        results.append(r)
+
+    return jsonify(results)
+
+
+@app.route("/progress", methods=["PATCH"])
+def update_progress():
+    data = request.get_json()
+    if not data or not data.get("title"):
+        return jsonify({"error": "Invalid data"}), 400
+
+    progress = data.get("progress", "not_started")
+    if progress not in ["not_started", "started", "in_progress", "completed"]:
+        return jsonify({"error": "Invalid progress value"}), 400
+
+    conn = get_db()
+    conn.execute(
+        "UPDATE wishlist SET progress = ? WHERE title = ? AND platform = ?",
+        (progress, data.get("title", ""), data.get("platform", ""))
+    )
+    conn.commit()
+    conn.close()
+    return jsonify({"status": "updated", "progress": progress})
+
+
+@app.route("/wishlist/completed", methods=["GET"])
+def get_completed_courses():
+    """CV generator endpoint — returns only completed courses with their skills."""
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT * FROM wishlist WHERE progress = 'completed' ORDER BY saved_at DESC"
+    ).fetchall()
+    conn.close()
+
+    results = []
+    for row in rows:
+        r = dict(row)
+        try:
+            r["skills"] = json.loads(r["skills"]) if r["skills"] else []
+        except:
+            r["skills"] = []
         results.append(r)
 
     return jsonify(results)

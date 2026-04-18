@@ -109,7 +109,8 @@ def recommend_courses(df, query, top_n=12):
         "instructor",
         "duration",
         "description",
-        "url"
+        "url",
+        "skills" 
     ]]
 
     # Step 7: Return top N with required fields

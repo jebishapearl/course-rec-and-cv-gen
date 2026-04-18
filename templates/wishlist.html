@@ -123,13 +123,32 @@
 
         .meta span { font-weight: 500; color: #444; }
 
-        /* ── SKILLS ── */
-        .skills-section {
-            display: flex;
+        /* ── SKILLS TOGGLE ── */
+        .skills-toggle-btn {
+            font-size: 12px;
+            color: #3f51b5;
+            cursor: pointer;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 6px;
+            background: #eef0fb;
+            transition: background 0.2s;
+            border: none;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .skills-toggle-btn:hover { background: #dde0f7; }
+
+        .skills-drawer {
+            display: none;
             flex-wrap: wrap;
             gap: 6px;
+            padding: 10px 0 4px;
+            border-top: 1px dashed #e0e4f5;
             margin-top: 2px;
         }
+
+        .skills-drawer.open { display: flex; }
 
         .skill-tag {
             background: #eef0fb;
@@ -139,6 +158,63 @@
             padding: 3px 10px;
             border-radius: 20px;
         }
+
+        .no-skills {
+            font-size: 12px;
+            color: #aaa;
+            font-style: italic;
+        }
+
+        /* ── PROGRESS ── */
+        .progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .progress-label {
+            font-size: 12px;
+            color: #777;
+            white-space: nowrap;
+        }
+
+        .progress-select {
+            font-size: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            border: 1.5px solid #d0d5ea;
+            border-radius: 8px;
+            padding: 5px 10px;
+            cursor: pointer;
+            background: white;
+            color: #444;
+            outline: none;
+            transition: border 0.2s;
+            flex: 1;
+        }
+
+        .progress-select:focus { border-color: #3f51b5; }
+
+        .progress-select.started   { border-color: #ff9800; color: #e65100; background: #fff8f0; }
+        .progress-select.in_progress { border-color: #1976d2; color: #0d47a1; background: #f0f6ff; }
+        .progress-select.completed { border-color: #43a047; color: #1b5e20; background: #f0faf0; }
+
+        /* ── PROGRESS BADGE on card-top ── */
+        .progress-badge {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 20px;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .pb-not_started  { background: #f5f5f5; color: #999; }
+        .pb-started      { background: #fff3e0; color: #e65100; }
+        .pb-in_progress  { background: #e3f0ff; color: #0d47a1; }
+        .pb-completed    { background: #e8f5e9; color: #1b5e20; }
+
 
         .desc {
             font-size: 13px;
@@ -195,21 +271,7 @@
 
         .unsave-btn:hover { background: #c62828; }
 
-        /* Placeholder for future extra button */
-        .extra-btn {
-            padding: 6px 16px;
-            font-size: 12px;
-            font-weight: 600;
-            font-family: 'DM Sans', sans-serif;
-            border: 1.5px solid #3f51b5;
-            border-radius: 8px;
-            cursor: pointer;
-            background: white;
-            color: #3f51b5;
-            transition: background 0.2s, color 0.2s;
-        }
 
-        .extra-btn:hover { background: #3f51b5; color: white; }
 
         /* ── EMPTY / LOADER ── */
         .empty {
@@ -326,31 +388,55 @@
         card.id = `wcard-${index}`;
 
         const badgeClass = course.platform === "Coursera" ? "coursera" : "udemy";
+        const progress = course.progress || "not_started";
+
+        const progressLabels = {
+            not_started: "Not Started",
+            started: "Started",
+            in_progress: "In Progress",
+            completed: "Completed"
+        };
 
         const skillsHTML = (course.skills && course.skills.length)
-            ? `<div class="skills-section">
-                ${course.skills.slice(0, 6).map(s =>
-                    `<span class="skill-tag">${s}</span>`
-                ).join("")}
-               </div>`
-            : "";
+            ? course.skills.map(s => `<span class="skill-tag">${s}</span>`).join("")
+            : `<span class="no-skills">No skills data available for this course.</span>`;
 
         card.innerHTML = `
             <div class="card-top">
                 <span class="badge ${badgeClass}">${course.platform}</span>
+                <span class="progress-badge pb-${progress}" id="pbadge-${index}">
+                    ${progressLabels[progress]}
+                </span>
             </div>
             <div class="title">${capitalizeTitle(course.title)}</div>
             <div class="meta">Level: <span>${course.level || "Not specified"}</span></div>
             <div class="meta">Duration: <span>${course.duration || "Not specified"}</span></div>
             ${course.instructor ? `<div class="meta">Instructor: <span>${course.instructor}</span></div>` : ""}
-            ${skillsHTML}
+
+            <!-- Progress dropdown -->
+            <div class="progress-wrap">
+                <span class="progress-label">Progress:</span>
+                <select class="progress-select ${progress}" id="progress-${index}"
+                    onchange="updateProgress(${index}, this)">
+                    <option value="not_started" ${progress === "not_started" ? "selected" : ""}>Not Started</option>
+                    <option value="started"     ${progress === "started"     ? "selected" : ""}>Started</option>
+                    <option value="in_progress" ${progress === "in_progress" ? "selected" : ""}>In Progress</option>
+                    <option value="completed"   ${progress === "completed"   ? "selected" : ""}>Completed</option>
+                </select>
+            </div>
+
+            <!-- Skills drawer -->
+            <div class="skills-drawer" id="skills-drawer-${index}">
+                ${skillsHTML}
+            </div>
+
+            <!-- Description drawer -->
             <div class="desc" id="wdesc-${index}">${course.description || "No description available."}</div>
+
             <div class="actions">
                 ${course.description ? `<button class="link-btn" onclick="toggleDesc(${index})">View Details</button>` : ""}
+                <button class="skills-toggle-btn" onclick="toggleSkills(${index})">🎯 Skills Obtained</button>
                 ${course.url ? `<a href="${course.url}" target="_blank" class="link-btn">Go to Course ↗</a>` : ""}
-                <button class="extra-btn" id="extra-btn-${index}" onclick="onExtraBtn(${index})">
-                    + Add to CV
-                </button>
                 <button class="unsave-btn" onclick="unsaveCourse(${index})">✓ Unsave</button>
             </div>
         `;
@@ -360,6 +446,46 @@
 
     function toggleDesc(index) {
         document.getElementById(`wdesc-${index}`).classList.toggle("show");
+    }
+
+    function toggleSkills(index) {
+        const drawer = document.getElementById(`skills-drawer-${index}`);
+        drawer.classList.toggle("open");
+    }
+
+    function updateProgress(index, select) {
+        const course = wishlistCourses[index];
+        const progress = select.value;
+
+        // Update dropdown style immediately
+        select.className = `progress-select ${progress}`;
+
+        // Update badge immediately
+        const progressLabels = {
+            not_started: "Not Started",
+            started: "Started",
+            in_progress: "In Progress",
+            completed: "Completed"
+        };
+        const badge = document.getElementById(`pbadge-${index}`);
+        badge.className = `progress-badge pb-${progress}`;
+        badge.textContent = progressLabels[progress];
+
+        // Persist to DB
+        fetch("/progress", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                title: course.title,
+                platform: course.platform,
+                progress: progress
+            })
+        })
+        .then(r => r.json())
+        .then(() => {
+            wishlistCourses[index].progress = progress;
+        })
+        .catch(() => alert("Failed to update progress."));
     }
 
     function unsaveCourse(index) {
@@ -372,7 +498,6 @@
         })
         .then(r => r.json())
         .then(() => {
-            // Animate card out then remove
             const card = document.getElementById(`wcard-${index}`);
             card.style.transition = "opacity 0.3s, transform 0.3s";
             card.style.opacity = "0";
@@ -383,13 +508,6 @@
             }, 300);
         })
         .catch(() => alert("Failed to remove course."));
-    }
-
-    // Placeholder — to be defined later
-    function onExtraBtn(index) {
-        const course = wishlistCourses[index];
-        console.log("Extra button clicked for:", course.title);
-        // Future: CV generator integration
     }
 
     function capitalizeTitle(str) {

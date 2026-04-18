@@ -1,9 +1,18 @@
 import pandas as pd
+import re
+
+
+def extract_hours(val):
+    if pd.isna(val) or val == "":
+        return "Not specified"
+    match = re.search(r'(\d+)\s*hour', str(val), re.IGNORECASE)
+    return f"{match.group(1)} hours" if match else "Not specified"
+
 
 def clean_coursera(df):
     # Standardize column names
     df.columns = df.columns.str.strip().str.lower()
-    
+
     # Rename columns
     df = df.rename(columns={
         "enrolled": "num_subscribers",
@@ -13,33 +22,30 @@ def clean_coursera(df):
         "description": "description",
         "level": "level",
         "title": "title",
-        "URL": "url"
+        "url": "url"
     })
-    
+
     # Drop unnecessary columns
     df = df.drop(columns=[
         "unnamed: 0",
         "instructor",
         "organization",
         "modules/courses",
-        "schedule",
-        
         "satisfaction rate"
     ], errors="ignore")
-    
-    # Fill numeric values
-    # Convert numeric columns properly
+
+    # Convert numeric columns
     for col in ["rating", "num_reviews", "num_subscribers"]:
         if col in df.columns:
             df[col] = pd.to_numeric(df[col], errors="coerce")
             df[col] = df[col].fillna(0)
-    
+
     # Fill text values
     for col in ["title", "level", "description"]:
         if col in df.columns:
             df[col] = df[col].fillna("").str.lower()
-    
-    # Add platform column
+
+    # Platform
     df["platform"] = "Coursera"
 
     # Instructor
@@ -48,8 +54,11 @@ def clean_coursera(df):
     else:
         df["instructor"] = ""
 
-    # Duration (Coursera doesn't have clean duration → fallback)
-    df["duration"] = ""
+    # Duration — extract hours from "Schedule" column
+    if "schedule" in df.columns:
+        df["duration"] = df["schedule"].apply(extract_hours)
+    else:
+        df["duration"] = "Not specified"
 
     # Description
     if "description" in df.columns:
@@ -62,14 +71,14 @@ def clean_coursera(df):
         df["url"] = df["url"].fillna("")
     else:
         df["url"] = ""
-    
+
     return df
 
 
 def clean_udemy(df):
     # Standardize column names
     df.columns = df.columns.str.strip().str.lower()
-    
+
     # Rename columns
     df = df.rename(columns={
         "course_title": "title",
@@ -80,25 +89,25 @@ def clean_udemy(df):
         "level": "level",
         "url": "url"
     })
-    
+
     # Fill numeric values
     for col in ["num_reviews", "num_subscribers"]:
         if col in df.columns:
             df[col] = df[col].fillna(0)
-    
+
     # Fill text values
     for col in ["title", "level", "subject"]:
         if col in df.columns:
             df[col] = df[col].fillna("").str.lower()
-    
+
     # Add missing columns for consistency
     if "rating" not in df.columns:
         df["rating"] = 0
-    
+
     if "skills" not in df.columns:
         df["skills"] = None
-    
-    # Add platform
+
+    # Platform
     df["platform"] = "Udemy"
 
     # Instructor (not available)
@@ -113,13 +122,12 @@ def clean_udemy(df):
     # Description (not available)
     df["description"] = ""
 
-    # URL (not available)
-    # URL handling
+    # URL
     if "course_url" in df.columns:
         df["url"] = df["course_url"].fillna("")
     elif "url" in df.columns:
         df["url"] = df["url"].fillna("")
     else:
         df["url"] = ""
-    
+
     return df
