@@ -318,6 +318,19 @@
         }
 
         .summary-bar strong { color: #1a1f4b; }
+
+        .generate-cv-btn {
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        color: white;
+        background: #3f51b5;
+        padding: 10px 20px;
+        border-radius: 9px;
+        transition: background 0.2s;
+    }
+
+        .generate-cv-btn:hover { background: #303f9f; }
     </style>
 </head>
 
@@ -335,6 +348,7 @@
 
 <div class="summary-bar">
     <span id="summary-text">Loading saved courses…</span>
+    <a href="/my-resumes" class="generate-cv-btn">📄 Generate CV</a>
 </div>
 
 <div class="container" id="wishlist-container">
